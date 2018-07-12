@@ -126,7 +126,17 @@ function init() {
 
   wx.onMessage(data => {
     console.log(data);
-    console.log("aaa")
+    //var contact= JSON.parse(data);
+    var type = data.type;
+    if (type == "updateMaxScore")
+    {
+      console.log("hahahahahaha");
+    }
+    else
+    {
+      console.log("aaaa");
+    }
+
   })
 }
 
