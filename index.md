@@ -130,7 +130,27 @@ function init() {
     var type = data.type;
     if (type == "updateMaxScore")
     {
-      console.log("hahahahahaha");
+      wx.getUserCloudStorage();
+	  
+	  var score = parseInt(currentData);
+	  var maxScore = parseInt(maxData);
+	  if(score > maxScore)
+	  {
+		  wx.setUserCloudStorage({
+            KVDataList: [{ key: 'maxScore', value: score.toString() }],
+            success: res => {
+              console.log(res);
+              // 让子域更新当前用户的最高分，因为主域无法得到getUserCloadStorage;
+              let openDataContext = wx.getOpenDataContext();
+              openDataContext.postMessage({
+                type: 'updateMaxScore',
+              });
+            },
+            fail: res => {
+              console.log(res);
+            }
+          });
+	  }
     }
     else
     {
