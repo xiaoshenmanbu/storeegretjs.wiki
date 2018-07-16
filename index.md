@@ -46,36 +46,21 @@ context.globalCompositeOperation = "source-over";
  * 包括姓名，头像图片，得分
  * 排位序号i会根据parge*perPageNum+i+1进行计算
  */
-let totalGroup = [
-  { key: 1, name: "1111111111", url: assets.icon, scroes: 10000 },
-  { key: 2, name: "2222222222", url: assets.icon, scroes: 9000 },
-  { key: 3, name: "3333333", url: assets.icon, scroes: 8000 },
-  { key: 4, name: "4444444", url: assets.icon, scroes: 7000 },
-  { key: 5, name: "55555555", url: assets.icon, scroes: 6000 },
-  { key: 6, name: "6666666", url: assets.icon, scroes: 5000 },
-  { key: 7, name: "7777777", url: assets.icon, scroes: 4000 },
-  { key: 8, name: "8888888", url: assets.icon, scroes: 3000 },
-  { key: 9, name: "9999999", url: assets.icon, scroes: 2000 },
-  { key: 10, name: "1010101010", url: assets.icon, scroes: 2000 },
-  { key: 11, name: "111111111111", url: assets.icon, scroes: 2000 },
-  { key: 12, name: "121212121212", url: assets.icon, scroes: 2000 },
-  { key: 13, name: "13131313", url: assets.icon, scroes: 2000 },
-  { key: 14, name: "1414141414", url: assets.icon, scroes: 2000 },
-  { key: 15, name: "1515151515", url: assets.icon, scroes: 2000 },
-  { key: 16, name: "1616161616", url: assets.icon, scroes: 2000 },
+var totalGroup = [
+  // { key: 1, name: "1111111111", url: assets.icon, scroes: 10000 },
+  // { key: 2, name: "2222222222", url: assets.icon, scroes: 9000 },
+  // { key: 3, name: "3333333", url: assets.icon, scroes: 8000 },
+
 ];
 
 /**
  * 创建排行榜
  */
 function drawRankPanel() {
+
   
-  wx.getFriendCloudStorage({
-    keyList: ['score', 'maxScore'], // 你要获取的、托管在微信后台都key
-    success: res => {
-      console.log(res.data);
-    }
-  });
+
+  
   //绘制背景
   context.drawImage(assets.panel, offsetX_rankToBorder, offsetY_rankToBorder, RankWidth, RankHeight);
   //绘制标题
@@ -96,6 +81,22 @@ function drawRankPanel() {
  * 根据屏幕大小初始化所有绘制数据
  */
 function init() {
+  wx.getFriendCloudStorage({
+    keyList: ['score', 'maxScore'], // 你要获取的、托管在微信后台都key
+    success: res => {
+      console.log(res.data);
+      console.log(res.data[0].nickname);
+      totalGroup.push({
+        key: 4, name: res.data[0].nickname, url: res.data[0].avatarUrl, scroes: 10000 });
+      for (var i in totalGroup) {
+        console.log(i + ':' + totalGroup[i].name);
+
+      }
+      renderDirty = true;
+    }
+
+  });
+
   //排行榜绘制数据初始化
   RankWidth = stageWidth * 4 / 5;
   RankHeight = stageHeight * 4 / 5;
@@ -128,32 +129,29 @@ function init() {
     console.log(data);
     //var contact= JSON.parse(data);
     var type = data.type;
-    if (type == "updateMaxScore")
-    {
-      wx.getUserCloudStorage();
-	  
-	  var score = parseInt(currentData);
-	  var maxScore = parseInt(maxData);
-	  if(score > maxScore)
-	  {
-		  wx.setUserCloudStorage({
-            KVDataList: [{ key: 'maxScore', value: score.toString() }],
-            success: res => {
-              console.log(res);
-              // 让子域更新当前用户的最高分，因为主域无法得到getUserCloadStorage;
-              let openDataContext = wx.getOpenDataContext();
-              openDataContext.postMessage({
-                type: 'updateMaxScore',
-              });
-            },
-            fail: res => {
-              console.log(res);
-            }
-          });
-	  }
+    if (type == "updateMaxScore") {
+      wx.getUserCloudStorage({
+        keyList: ['maxScore'], // 你要获取的、托管在微信后台都key
+        success: res => {
+          console.log(res.data);
+        }
+      });
+
+      var score = parseInt(currentData);
+      var maxScore = parseInt(maxData);
+      if (score > maxScore) {
+        wx.setUserCloudStorage({
+          KVDataList: [{ key: 'maxScore', value: score.toString() }],
+          success: res => {
+            console.log(res);
+          },
+          fail: res => {
+            console.log(res);
+          }
+        });
+      }
     }
-    else
-    {
+    else {
       console.log("aaaa");
     }
 
@@ -179,6 +177,27 @@ function drawRankByGroup(currentGroup) {
   }
 }
 
+function shellSort(arr) {
+  　　var len = arr.length,
+    　　temp,
+    　　gap = 1;
+  　　console.time('希尔排序耗时:');
+  　　while (gap < len / 5) { //动态定义间隔序列
+    　　　　gap = gap * 5 + 1;
+  　　}
+  　　for (gap; gap > 0; gap = Math.floor(gap / 5)) {
+    　　　　for (var i = gap; i < len; i++) {
+      　　　　　　temp = arr[i];
+      　　　　　　for (var j = i - gap; j >= 0 && arr[j] > temp; j -= gap) {
+        　　　　　　　　arr[j + gap] = arr[j];
+      　　　　　　}
+      　　　　　　arr[j + gap] = temp;
+    　　　　}
+  　　}
+  　　console.timeEnd('希尔排序耗时:');
+  　　return arr;
+}
+
 /**
  * 根据绘制信息以及当前i绘制元素
  */
@@ -193,7 +212,14 @@ function drawByData(data, i) {
   context.fillText(data.key + "", x, startY + i * preOffsetY + textOffsetY, textMaxSize);
   x += indexWidth + intervalX;
   //绘制头像
-  context.drawImage(data.url, x, startY + i * preOffsetY + (barHeight - avatarSize) / 2, avatarSize, avatarSize);
+  //context.drawImage(data.url, x, startY + i * preOffsetY + (barHeight - avatarSize) / 2, avatarSize, avatarSize);
+  let avatar = wx.createImage();
+  console.log(data.url);
+  avatar.src = data.url;
+  let currentX = x;
+  avatar.onload = function () {
+    context.drawImage(avatar, currentX, startY + i * preOffsetY + (barHeight - avatarSize) / 2, avatarSize, avatarSize);
+  }
   x += avatarSize + intervalX;
   //绘制名称
   context.fillText(data.name + "", x, startY + i * preOffsetY + textOffsetY, textMaxSize);
